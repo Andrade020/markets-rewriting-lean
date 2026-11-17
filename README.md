@@ -69,7 +69,7 @@ better), strict when each `r i` is injective.
 python python/swap_dynamics.py examples     # Section 3.2 example, Remarks 10–11, Sec. 3.5 examples
 python python/swap_dynamics.py thm9         # Theorem 9 / Remark 10 counts for n = 3, 4 (~1 min)
 python python/swap_dynamics.py thm16        # Theorem 16 check for n = 4, 5 (seconds)
-python python/swap_dynamics.py all --n6     # everything, including n = 6 (several minutes); writes results.md
+python python/swap_dynamics.py all --n6     # everything, including n = 6 (about 15 minutes); writes results.md
 ```
 
 The docstring at the top of the script documents the representation of preferences, the

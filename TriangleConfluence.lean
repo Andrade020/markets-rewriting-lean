@@ -230,7 +230,7 @@ theorem step_cost {μ ν : Alloc n Obj} (h : Step r μ ν) : cost r ν < cost r 
     · simp only [hk, dite_false]; exact Nat.le_refl _
   · simp only [i.2, dite_true]; exact hi
 
-/-- **Theorem 2 (termination).** Every sequence of helping swaps is finite. -/
+/-- **Lemma 5 (termination).** Every sequence of helping swaps is finite. -/
 theorem terminating_Step : Terminating (Step r) :=
   Subrelation.wf (fun {_ _} h => step_cost h) (measure (cost r)).wf
 
@@ -317,7 +317,7 @@ theorem triangle (hr : StrictPrefs r) (hno : ¬ Obstruction r) {μ : Alloc n Obj
   | inl h => exact triangle_core hr hno hpq h1 h2 h
   | inr h => exact joinable_symm (triangle_core hr hno (Ne.symm hpq) h2 h1 h)
 
-/-- **Theorem 1 (local confluence).** With strict preferences and no triangle obstruction,
+/-- **Theorem 9, (c) ⟹ local confluence** (via Lemma 8 and Proposition 6). With strict preferences and no triangle obstruction,
     every peak `ν₁ ← μ → ν₂` of helping swaps is joinable. -/
 theorem locallyConfluent_of_noObstruction (hr : StrictPrefs r) (hno : ¬ Obstruction r) :
     LocallyConfluent (Step r) := by
@@ -350,7 +350,7 @@ theorem locallyConfluent_of_noObstruction (hr : StrictPrefs r) (hno : ¬ Obstruc
         · -- disjoint pairs
           exact diamond hik hil hjk hjl h1 h2
 
-/-- **Theorem 3 (hereditary order-independence, sufficiency).** With strict preferences
+/-- **Theorem 9, (c) ⟹ confluence.** With strict preferences
     and no triangle obstruction, the helping-swap dynamics is confluent from every
     allocation — by Newman's Lemma from Theorems 1 and 2. -/
 theorem confluent_of_noObstruction (hr : StrictPrefs r) (hno : ¬ Obstruction r) :
@@ -386,7 +386,7 @@ variable {Obj : Type} {r : Fin 3 → Obj → Nat}
 theorem fin3_cover : ∀ i j k : Fin 3, i ≠ j → i ≠ k → j ≠ k →
     ∀ x : Fin 3, x = i ∨ x = j ∨ x = k := by decide
 
-/-- **Theorem 4 (converse, `n = 3`).** A triangle obstruction makes the dynamics
+/-- **Theorem 9, converse for `n = 3`.** A triangle obstruction makes the dynamics
     non-confluent: from `i:a, j:b, k:c`, the swap `(i,j)` reaches the swap-stable
     `i:b, j:a, k:c`, while after the swap `(i,k)` agent `k` holds `a`, which it prefers to
     `c`, and agents never lose along a swap sequence. -/
