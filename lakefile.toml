@@ -3,3 +3,4 @@ defaultTargets = ["SwapConfluence"]
 
 [[lean_lib]]
 name = "SwapConfluence"
+roots = ["SwapConfluence", "TriangleConfluence", "Axioms"]

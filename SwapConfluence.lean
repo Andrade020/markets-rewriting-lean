@@ -1,10 +1,10 @@
 /-
-  Mechanized companion to "Markets as Rewriting Systems" (Lean 4 core, no Mathlib).
+  Mechanized companion to "When Does the Order of Trades Matter?" (draft v5; formerly "Markets as Rewriting Systems") (Lean 4 core, no Mathlib).
 
   Part I  (namespace `ARS`): abstract reduction systems and **Newman's Lemma**
-          (terminating + locally confluent ⟹ confluent) — the engine of Proposition 4.4.
+          (terminating + locally confluent ⟹ confluent) — the engine of Proposition 6 and Theorem 9.
   Part II (namespace `SwapConfluence`): the housing-market bilateral-swap dynamics, and the
-          machine-checked **non-confluence example** of Section 4.2, stated with the same
+          machine-checked **non-confluence example** of Section 3.2, stated with the same
           `Confluent` that Newman characterizes.
 
   Newman's Lemma and the example (Parts I-II) are axiom-free; the termination and
@@ -90,7 +90,7 @@ theorem newman (R : α → α → Prop)
 
 end ARS
 
-/-! # Part II — Bilateral-swap dynamics and the non-confluence example (Section 4.2) -/
+/-! # Part II — Bilateral-swap dynamics and the non-confluence example (Section 3.2) -/
 
 namespace SwapConfluence
 
@@ -111,7 +111,7 @@ def get (π : Alloc) : Agent → Obj
   | a2 => π.2.1
   | a3 => π.2.2
 
-/-- Additive valuations of the example (Section 4.2). -/
+/-- Additive valuations of the example (Section 3.2). -/
 def v : Agent → Obj → Nat
   | a1, x => 1 | a1, y => 3 | a1, z => 2
   | a2, x => 3 | a2, y => 1 | a2, z => 2
@@ -221,7 +221,7 @@ theorem terminating_Step : Terminating Step :=
 /-- **Non-confluence is local.** Since the swap dynamics terminates, by Newman's Lemma it
     cannot be locally confluent (else it would be confluent, contradicting
     `swap_dynamics_not_confluent`). Hence its failure of order-independence is witnessed by a
-    non-joinable critical pair, as analyzed in Section 4.2. -/
+    non-joinable critical pair, as analyzed in Section 3.2. -/
 theorem swap_step_not_locallyConfluent : ¬ LocallyConfluent Step := by
   intro hWCR
   exact swap_dynamics_not_confluent (ARS.newman Step terminating_Step hWCR)

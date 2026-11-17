@@ -1,63 +1,88 @@
-# Formalization — Markets as Rewriting Systems
+# Replication files: *When Does the Order of Trades Matter? Confluence, Critical Pairs, and Decentralized Exchange*
 
-Lean 4 mechanization accompanying the paper "Markets as Rewriting Systems: Confluence,
-Termination, and the Order-Independence of Decentralized Allocation" (L. R. de Andrade,
-working paper, 2026).
+Lucas Rafael de Andrade. These files correspond to **draft v5 (2026-11-17)** of the paper
+(formerly titled *Markets as Rewriting Systems*). Theorem numbers below refer to draft v5.
 
-## What is verified
+The repository has two parts:
 
-`SwapConfluence.lean` has two parts (axiom usage per theorem below, checked via
-`#print axioms`; Newman's Lemma and the example are fully axiom-free):
+1. a Lean 4 formalization (`SwapConfluence.lean`, `TriangleConfluence.lean`, `Axioms.lean`);
+2. a Python script (`python/swap_dynamics.py`) that reproduces every count and example in the
+   paper.
 
-**Part I — `namespace ARS`: abstract rewriting + Newman's Lemma.**
-- `ARS.newman : Terminating R → LocallyConfluent R → Confluent R` — **Newman's Lemma**
-  (terminating + locally confluent ⟹ confluent), the engine behind the paper's local test for swap dynamics. Proved
-  by well-founded induction, with supporting `Star` lemmas (transitivity, head decomposition).
+## 1. Lean 4 formalization
 
-**Part II — `namespace SwapConfluence`: the non-confluence example (Section 4.2).**
-- `swap_dynamics_not_confluent : ¬ Confluent Step` — housing-market bilateral-swap dynamics
-  is **not** confluent;
-- `nonconfluence_witness` — explicit witness: from one initial allocation, two improving-swap
-  sequences reach two distinct swap-stable (normal-form) allocations;
-- `terminating_Step : Terminating Step` — the dynamics terminates (each improving swap
-  strictly raises total utility, which is bounded);
-- `swap_step_not_locallyConfluent : ¬ LocallyConfluent Step` — **the capstone**: combining
-  termination with Newman's Lemma, the failure of confluence is *necessarily local* — there
-  is a non-joinable critical pair (exactly the §4.2 analysis). This is the mechanized form of
-  the Proposition 4.4 narrative for the concrete instance.
+**Toolchain:** Lean `v4.30.0` (pinned in `lean-toolchain`), installed through `elan`.
+**Dependencies:** none (Lean core only, no Mathlib).
 
-The example is stated with the *same* `Confluent`/`LocallyConfluent` that Newman relates, so
-the artifact is internally coherent: Newman is the general engine; the example is a concrete
-terminating system whose non-confluence Newman localizes to a critical pair.
-
-## Axioms (honesty)
-
-Checked with `#print axioms`:
-- `ARS.newman`, `swap_dynamics_not_confluent`, `nonconfluence_witness` — depend on **no
-  axioms** (fully constructive; atomic facts by `decide`).
-- `terminating_Step`, `swap_step_not_locallyConfluent` — depend on `propext` and `Quot.sound`
-  (two of Lean's three standard foundational axioms, pulled in by the well-founded-recursion
-  library). They use **no `sorry`** and **no `Classical.choice`**.
-
-## Scope
-
-Mechanized: Newman's Lemma (abstract), the concrete non-confluence example, its termination,
-and the locality corollary. **Not** (yet) mechanized: the general, `n`-agent critical-pair
-reduction of Proposition 4.4 (in particular a "disjoint swaps commute" lemma over an
-arbitrary agent set), which would need a general housing-market model rather than the
-concrete 3-agent instance.
-
-## Build
-
-Requires `elan` (Lean toolchain manager); the toolchain is pinned in `lean-toolchain`
-(Lean 4.30.0).
+**Build and check:**
 
 ```
 lake build
 ```
 
-Or typecheck the single file directly (no dependencies):
+The build compiles all three files. `Axioms.lean` prints, for each main result, the axioms it
+depends on (`#print axioms`). The files contain no `sorry`. A GitHub Actions workflow
+(`.github/workflows/lean.yml`) runs the same build on every push.
+
+### What is mechanized, result by result
+
+| Paper (draft v5) | Lean theorem | File |
+|---|---|---|
+| Lemma 2 (Newman's Lemma) | `ARS.newman` | `SwapConfluence.lean` |
+| Lemma 5 (termination of swap dynamics), any n | `TriangleConfluence.terminating_Step` | `TriangleConfluence.lean` |
+| Lemma 8 (triangle lemma), first part: shared-agent peaks close when there is no obstruction | `TriangleConfluence.triangle_core`, `TriangleConfluence.triangle` | `TriangleConfluence.lean` |
+| Proposition 6, last sentence (disjoint swaps commute) | `TriangleConfluence.diamond` | `TriangleConfluence.lean` |
+| Theorem 9, (c) ⟹ local confluence, any n | `TriangleConfluence.locallyConfluent_of_noObstruction` | `TriangleConfluence.lean` |
+| Theorem 9, (c) ⟹ confluence of the whole market, any n | `TriangleConfluence.confluent_of_noObstruction` | `TriangleConfluence.lean` |
+| Theorem 9, uniqueness of the reachable swap-stable allocation under (c) | `TriangleConfluence.unique_outcome` | `TriangleConfluence.lean` |
+| Theorem 9, (b) ⟹ (c) for n = 3 (obstruction ⟹ non-confluence) | `TriangleConfluence.not_confluent_of_obstruction` | `TriangleConfluence.lean` |
+| Theorem 9 for three agents: confluence ⟺ no obstruction | `TriangleConfluence.confluent_iff_noObstruction_three` | `TriangleConfluence.lean` |
+| Section 3.2 example is not confluent | `SwapConfluence.swap_dynamics_not_confluent`, `SwapConfluence.nonconfluence_witness` | `SwapConfluence.lean` |
+| Section 3.2 example: the failure is a non-joinable critical pair | `SwapConfluence.swap_step_not_locallyConfluent` | `SwapConfluence.lean` |
+| Section 3.2 example contains the triangle obstruction | `TriangleConfluence.section42_obstruction`, `TriangleConfluence.section42_not_confluent` | `TriangleConfluence.lean` |
+
+(The names `section42_*` come from an earlier draft, in which the example was in Section 4.2.)
+
+**Not mechanized** (proved in the paper only): Lemma 3 and the equal-length statement of
+Theorem 9; the full sub-market quantifier of Theorem 9 (the Lean statement is for a market
+with any number of agents; heredity follows because the no-obstruction condition is inherited
+by sub-markets, which is a remark rather than a Lean theorem); Corollary 12; Lemmas 14–15 and
+Theorem 16 (top trading cycles and strong core); Propositions 17, 18, 20, 21; Lemma 19.
+
+**Modelling choices.** Agents are `Fin n`; objects are an arbitrary type. An allocation is an
+*injective* assignment of objects to agents (surjectivity is never used). Injectivity cannot
+be dropped: if two agents could hold copies of the same object, the triangle lemma would fail
+without any obstruction. Preferences are rank functions `r : Fin n → Obj → Nat` (lower is
+better), strict when each `r i` is injective.
+
+**Axioms** (output of `Axioms.lean`):
+
+- `ARS.newman`, `SwapConfluence.swap_dynamics_not_confluent`: no axioms;
+- every other listed theorem: only `propext` and `Quot.sound`, which Lean's well-founded
+  recursion introduces. No result uses `Classical.choice`.
+
+## 2. Python replication script
+
+**Requirements:** Python ≥ 3.8, standard library only (tested with Python 3.10.11).
 
 ```
-lean SwapConfluence.lean
+python python/swap_dynamics.py examples     # Section 3.2 example, Remarks 10–11, Sec. 3.5 examples
+python python/swap_dynamics.py thm9         # Theorem 9 / Remark 10 counts for n = 3, 4 (~1 min)
+python python/swap_dynamics.py thm16        # Theorem 16 check for n = 4, 5 (seconds)
+python python/swap_dynamics.py all --n6     # everything, including n = 6 (several minutes); writes results.md
 ```
+
+The docstring at the top of the script documents the representation of preferences, the
+obstruction test, the exploration of reachable allocations, the implementation of top trading
+cycles, the count of swaps, and the symmetry reduction (fixing one agent's ranking by
+relabeling objects, treating the other agents as a multiset) with its justification.
+`python/results.md` is the table produced by the last full run.
+
+The tests for Theorem 9 (counts of obstruction-free and order-independent profiles) and for
+Theorem 16 (every obstruction-free profile and every endowment end at the top trading cycles
+allocation after n − c swaps along every trajectory) are separate commands. The enumerations
+are checks on the proofs, not substitutes for them.
+
+## License
+
+MIT License (see `LICENSE`). If you use this code, please cite the paper.
