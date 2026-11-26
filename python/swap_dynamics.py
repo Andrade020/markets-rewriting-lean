@@ -212,7 +212,7 @@ def run_examples(out):
                 (has_obstruction(pr), ttc(pr, om), sorted(normal_forms(pr, om)))))
     # Section 3.5: four-agent single cycle example
     pr = [letters(s) for s in ['abcd', 'bacd', 'cabd', 'dabc']]
-    om = (1, 2, 3, 0)
+    om = (1, 3, 0, 2)
     out.append(('Sec. 3.5 4-cycle example: obstruction, TTC cycles, outcome, lengths',
                 (has_obstruction(pr), ttc_cycles(pr, om), sorted(normal_forms(pr, om)),
                  sorted(maximal_lengths(pr, om)))))
